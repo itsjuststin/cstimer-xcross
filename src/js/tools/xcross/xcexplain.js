@@ -610,6 +610,12 @@ var xcexplain = (function(xc) {
 		return t;
 	}
 
+	/** the corner is turned in under an already slotted edge by a D move ("pseudo-slotting") */
+	function isPseudoSlot(tut) {
+		var t = joinedSince(tut.states);
+		return t > 0 && tut.moves[t - 1][0] == 'D' && tut.states[t].edge.isHome && tut.states[t - 1].edge.isHome;
+	}
+
 	/** re-rank the cheapest candidates by fingertrick cost + readability */
 	function pickBest(scramble, analysis, limit) {
 		var list = analysis.cands.slice(0, limit || 80);
@@ -765,6 +771,8 @@ var xcexplain = (function(xc) {
 		var h3 = 'An X-cross exists in ' + plural(n, 'move') + ' (the cross alone takes ' + analysis.crossOpt + '). ';
 		if (t == 0) {
 			h3 += 'The pair stays connected the whole time: plan a cross that never turns a face the pair is on, or that carries it as a block.';
+		} else if (isPseudoSlot(tut)) {
+			h3 += 'The pair is not built in the top layer: the edge goes into its slot on its own, the corner is placed on the bottom next to the cross edges, and a D turn (move ' + t + ' of ' + n + ') swings the corner in under the edge.';
 		} else if (t < n) {
 			h3 += 'The pair gets connected at move ' + t + ' of ' + n + ', then goes in together with the remaining cross edge' + (n - t > 2 ? 's' : '') + '.';
 		} else {
@@ -794,6 +802,8 @@ var xcexplain = (function(xc) {
 		var kind;
 		if (t == 0) {
 			kind = 'Free pair. The ' + s0.corner.name + ' and ' + s0.edge.name + ' are already connected in this scramble, so the whole job is to build the cross around them without tearing them apart.';
+		} else if (isPseudoSlot(tut)) {
+			kind = 'Edge first, corner underneath. The ' + s0.edge.name + ' is dropped into its slot while the bottom layer is still turned off-centre. The ' + s0.corner.name + ' is placed on the bottom next to the cross edges, and the D turn at move ' + t + ' swings it in under the edge.';
 		} else if (t < n) {
 			kind = 'Pair on the way. While the cross edges are being placed, the ' + s0.corner.name + ' and ' + s0.edge.name + ' are brought together (after move ' + t + '), and the finished pair is then inserted with the last part of the cross.';
 		} else {
