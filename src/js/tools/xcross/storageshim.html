@@ -1,0 +1,23 @@
+  <script type="text/javascript">
+// Static-hosting helper: when the page is embedded somewhere that blocks
+// browser storage (e.g. a sandboxed iframe), fall back to in-memory storage
+// so the timer still runs. Nothing is persisted in that case.
+(function() {
+	try {
+		var probe = window.localStorage;
+		probe.getItem('properties');
+		return;
+	} catch (e) {}
+	var mem = {};
+	var def = function(name, fn) {
+		Object.defineProperty(mem, name, { value: fn, enumerable: false });
+	};
+	def('getItem', function(k) { return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null; });
+	def('setItem', function(k, v) { mem[k] = String(v); });
+	def('removeItem', function(k) { delete mem[k]; });
+	def('clear', function() { for (var k in mem) { delete mem[k]; } });
+	try {
+		Object.defineProperty(window, 'localStorage', { value: mem, configurable: true });
+	} catch (e) {}
+})();
+  </script>

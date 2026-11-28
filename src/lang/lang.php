@@ -1,3 +1,4 @@
+<p style="border:1px dashed;padding:0.4em;"><strong>Unofficial fork.</strong> This is <a class="click" href="https://github.com/cs0x7f/cstimer">csTimer</a> by Shuang Chen (GPLv3) with one addition: the <strong>X-Cross Trainer</strong> tool (TOOLS &rarr; Function &rarr; X-Cross Trainer), which gives piece hints and an animated, explained white X-cross walkthrough for the current 3x3x3 scramble. It is not cstimer.net; online accounts, competitions and server backup belong to the original site and may not work here.</p>
 <p>Language: <select onchange="javascript:location.href=this.value;"><option value="#">&#127760;</option><option value="?lang=en-us">English</option>
 <option value="?lang=ar-sa">العربية</option>
 <option value="?lang=bn-bd">বাংলা</option>

@@ -1482,3 +1482,345 @@ html.cspt:not(.m) .mywindow, html.cspt:not(.m) #leftbar {
 html.cspt:not(.m) .mywindow:hover, html.cspt:not(.m) #leftbar:hover {
     z-index: 1 !important;
 }
+
+/* ---- X-Cross trainer ---- */
+
+#toolsDiv > div > div.xct-host {
+	max-height: 62vh;
+}
+
+.dialog.dialogxcross {
+	opacity: 1 !important;
+}
+
+#toolsDiv > div > div .xct {
+	font-family: Arial, Helvetica, sans-serif;
+	font-size: 0.58em;
+	line-height: 1.35;
+	width: 28em;
+	max-width: 92vw;
+	white-space: normal;
+	text-align: left;
+}
+
+.xct-cube {
+	float: left;
+	width: 15em;
+	height: 15em;
+	cursor: grab;
+	touch-action: none;
+}
+
+.xct-side {
+	margin-left: 15.5em;
+	min-height: 15em;
+}
+
+.xct-head {
+	font-size: 1.15em;
+	padding-top: 0.6em;
+}
+
+.xct-btns {
+	margin: 0.5em 0;
+	font-size: 1.15em;
+}
+
+.xct-btns .click {
+	margin-right: 0.6em;
+}
+
+.xct-info {
+	opacity: 0.75;
+}
+
+.xct-hints {
+	clear: both;
+}
+
+.xct-hint {
+	margin-top: 0.45em;
+	padding-top: 0.45em;
+	border-top: 1px dashed rgba(128, 128, 128, 0.6);
+}
+
+.xc-sws {
+	display: inline-block;
+	vertical-align: -0.15em;
+	border: 1px solid #000;
+	background: #000;
+	border-radius: 0.2em;
+	line-height: 0;
+	padding: 1px;
+	white-space: nowrap;
+}
+
+.xc-sw {
+	display: inline-block;
+	width: 0.85em;
+	height: 0.85em;
+	margin: 1px;
+	border-radius: 0.12em;
+}
+
+.dialogxcross {
+	left: 4%;
+	right: 4%;
+	top: 4%;
+	bottom: 4%;
+}
+
+.m .dialogxcross {
+	left: 1%;
+	right: 1%;
+	top: 1%;
+	bottom: 1%;
+	font-size: 1em;
+}
+
+.dialog .value > .xcd {
+	display: flex;
+	flex-direction: row;
+	text-align: left;
+	outline: none;
+	font-family: Arial, Helvetica, sans-serif;
+	line-height: 1.4;
+}
+
+.xcd-left {
+	flex: 0 0 44%;
+	max-width: 44%;
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+	padding-right: 0.6em;
+	box-sizing: border-box;
+}
+
+.xcd-cubewrap {
+	flex: 1 1 auto;
+	min-height: 8em;
+	position: relative;
+}
+
+.xcd-cube {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 100%;
+	height: 100%;
+	cursor: grab;
+	touch-action: none;
+}
+
+.xcd-now {
+	display: none;
+	font-size: 0.9em;
+	padding: 0.3em 0.2em;
+	max-height: 6.5em;
+	overflow-y: auto;
+}
+
+.xcd-alg {
+	text-align: center;
+	font-family: Lucida Console, Monospace;
+	font-size: 1.35em;
+	padding: 0.2em 0;
+}
+
+.xcd-mv {
+	display: inline-block;
+	padding: 0.05em 0.3em;
+	margin: 0.1em 0.05em;
+	border-radius: 0.25em;
+	border: 1px solid transparent;
+	cursor: pointer;
+}
+
+.xcd-mv.xcd-rot, .xcd-mv.xcd-start {
+	opacity: 0.65;
+	font-size: 0.8em;
+}
+
+.xcd-mv.xcd-past {
+	opacity: 0.45;
+}
+
+.xcd-mv.xcd-cur {
+	border-color: currentColor;
+	font-weight: bold;
+	opacity: 1;
+	background: rgba(255, 255, 255, 0.55);
+}
+
+.xcd-sep {
+	opacity: 0.4;
+	margin: 0 0.2em;
+}
+
+.xcd-ctl {
+	text-align: center;
+	padding: 0.2em 0;
+}
+
+.xcd-ctl .xcd-btn {
+	font-size: 1.15em;
+	min-width: 2.6em;
+	margin: 0 0.12em;
+	padding: 0.2em 0.5em;
+	cursor: pointer;
+}
+
+.xcd-opt {
+	text-align: center;
+	font-size: 0.85em;
+	padding: 0.2em 0 0.1em 0;
+}
+
+.xcd-opt label {
+	display: inline-block;
+	margin: 0.1em 0.5em;
+	white-space: nowrap;
+}
+
+.xcd-right {
+	flex: 1 1 56%;
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	min-height: 0;
+}
+
+.xcd-tabs {
+	flex: 0 0 auto;
+	border-bottom: 1px solid rgba(0, 0, 0, 0.35);
+}
+
+.xcd-tab {
+	display: inline-block;
+	padding: 0.3em 0.9em;
+	margin-right: 0.2em;
+	border: 1px solid rgba(0, 0, 0, 0.35);
+	border-bottom: none;
+	border-radius: 0.4em 0.4em 0 0;
+	cursor: pointer;
+	opacity: 0.7;
+}
+
+.xcd-tab.enable {
+	opacity: 1;
+	font-weight: bold;
+	background: rgba(255, 255, 255, 0.55);
+}
+
+.xcd-body {
+	flex: 1 1 auto;
+	overflow-y: auto;
+	position: relative;
+	padding: 0.5em 0.4em 0.5em 0.1em;
+	min-height: 0;
+}
+
+.xcd-h {
+	font-weight: bold;
+	font-size: 1.1em;
+	margin: 0.2em 0 0.3em 0;
+}
+
+.xcd p {
+	margin: 0.3em 0;
+}
+
+.xcd-plan, .xcd-prin, .xcd-card, .xcd-done, .xcd-alt {
+	border: 1px solid rgba(0, 0, 0, 0.25);
+	border-radius: 0.4em;
+	padding: 0.45em 0.7em;
+	margin-bottom: 0.5em;
+	background: rgba(255, 255, 255, 0.3);
+}
+
+.xcd-pair {
+	margin-bottom: 0.3em;
+}
+
+.xcd-phases {
+	margin: 0.3em 0 0 0;
+	padding-left: 1.5em;
+}
+
+.xcd-phase {
+	margin: 0.9em 0 0.35em 0;
+	padding-bottom: 0.15em;
+	border-bottom: 2px solid rgba(0, 0, 0, 0.3);
+}
+
+.xcd-card, .xcd-alt {
+	cursor: pointer;
+}
+
+.xcd-card-h {
+	font-weight: bold;
+}
+
+.xcd-n {
+	display: inline-block;
+	min-width: 1.5em;
+	opacity: 0.55;
+}
+
+.xcd-big {
+	font-family: Lucida Console, Monospace;
+	font-size: 1.45em;
+}
+
+.xcd-card-good {
+	border-left: 0.35em solid #2a9d3a;
+}
+
+.xcd-card.xcd-cur, .xcd-alt.enable {
+	background: rgba(255, 255, 255, 0.8);
+	border-color: #000;
+	box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.55);
+}
+
+.xcd-finger {
+	opacity: 0.85;
+	font-size: 0.93em;
+}
+
+.xcd-prin-h {
+	font-weight: bold;
+}
+
+.xcd-here {
+	font-style: italic;
+	border-left: 0.3em solid #2a9d3a;
+	padding-left: 0.5em;
+}
+
+.xcd-altalg {
+	font-family: Lucida Console, Monospace;
+	font-size: 1.15em;
+	margin-top: 0.2em;
+}
+
+@media (max-width: 760px), (orientation: portrait) {
+	.dialog .value > .xcd {
+		flex-direction: column;
+	}
+	.xcd-left {
+		flex: 0 0 auto;
+		max-width: none;
+		padding-right: 0;
+	}
+	.xcd-cubewrap {
+		flex: 0 0 auto;
+		height: 34vh;
+	}
+	.xcd-right {
+		flex: 1 1 auto;
+	}
+	.xcd-opt label:nth-child(n+3) {
+		display: none;
+	}
+}

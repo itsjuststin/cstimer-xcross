@@ -4,7 +4,13 @@ var csTimerWorker = execBoth(ISCSTIMER && function() {
 	if (!window.Worker) {
 		return {};
 	}
-	var worker = new Worker('js/cstimer.js');
+	var worker;
+	try {
+		worker = new Worker('js/cstimer.js');
+	} catch (e) {
+		// e.g. embedded in a sandboxed frame: scrambles are generated on the main thread instead
+		return {};
+	}
 	var callbacks = {};
 	var msgid = 0;
 

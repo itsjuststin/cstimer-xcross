@@ -301,7 +301,9 @@ ISCSTIMER && execMain(function() {
 
 	if ('serviceWorker' in navigator) {
 		$(function() {
-			navigator.serviceWorker.register('sw.js');
+			try {
+				navigator.serviceWorker.register('sw.js')['catch'](function() {});
+			} catch (e) {}
 		});
 	} else if (window.applicationCache) {
 		$(function() {
@@ -323,7 +325,7 @@ ISCSTIMER && execMain(function() {
 			}
 		}).then(function(persistent) {
 			$.persistent = persistent;
-		});
+		})['catch'](function() {});
 	}
 });
 

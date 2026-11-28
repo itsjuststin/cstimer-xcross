@@ -80,6 +80,10 @@ tools/onlinecomp.js \
 tools/battle.js \
 tools/syncseed.js \
 tools/bldhelper.js \
+tools/xcross/xcsolver.js \
+tools/xcross/xcexplain.js \
+tools/xcross/xccube3d.js \
+tools/xcross/xctrainer.js \
 twisty/twistyreplay.js \
 shortcut.js \
 help.js \

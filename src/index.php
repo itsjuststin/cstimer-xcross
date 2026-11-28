@@ -79,6 +79,10 @@
   <script type="text/javascript" src="js/tools/battle.js"></script>
   <script type="text/javascript" src="js/tools/syncseed.js"></script>
   <script type="text/javascript" src="js/tools/bldhelper.js"></script>
+  <script type="text/javascript" src="js/tools/xcross/xcsolver.js"></script>
+  <script type="text/javascript" src="js/tools/xcross/xcexplain.js"></script>
+  <script type="text/javascript" src="js/tools/xcross/xccube3d.js"></script>
+  <script type="text/javascript" src="js/tools/xcross/xctrainer.js"></script>
   <script type="text/javascript" src="js/twisty/twistyreplay.js"></script>
   <script type="text/javascript" src="js/shortcut.js"></script>
   <script type="text/javascript" src="js/help.js"></script>

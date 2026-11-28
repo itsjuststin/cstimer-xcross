@@ -1,3 +1,86 @@
+# csTimer + X-Cross Trainer
+
+An unofficial fork of [csTimer](https://github.com/cs0x7f/cstimer) (GPLv3, by Shuang Chen). The timer is the
+original csTimer, built from its source; this fork adds one tool: an **X-Cross Trainer for white-cross solvers**.
+
+Scrambles are assumed to be applied with **white on top and green in front**; the cross is solved with **white on the bottom**.
+
+## What the trainer does
+
+Open **TOOLS** (it is on by default in this fork) and pick **X-Cross Trainer** in a tool slot.
+
+- **Hints, not answers.** `hint` first turns a 3D cube into your solving grip and lights up only the pieces that
+  matter: the four white cross edges and one corner + edge pair. Further hints say where those pieces are, which slot
+  they go to, and the shape of the solution (when the pair comes together, in which order the cross edges settle).
+  Only the fourth hint names a move, and only the first one.
+- **Tutorial.** `tutorial` opens an animated walkthrough of an X-cross for the current scramble:
+  the cube is turned move by move, every move has a *why* (what it places, connects, sets up or protects) and a
+  *fingers* note, and the solution is split into stages with a goal each. Step with the buttons or arrow keys,
+  space plays/pauses, drag the cube to look around. The three hidden faces are shown as mirrored panels so the
+  white face stays visible.
+- **Principles.** The same dialog lists the rules for building an X-cross on any scramble, each with a line about how it
+  shows up in the current one.
+- **Other pairs.** All four pairs are solved; the tab shows the best X-cross for each, plus the plain cross and
+  "cross, then pair" for comparison.
+
+The solver picks the pair and the front colour (white stays on the bottom) that give the best mix of move count,
+comfortable turns (few B moves, opposite faces together) and a solution that builds up step by step. The front colour can be
+fixed in the dialog or under options → tools.
+
+## Run it
+
+Static build (no server-side code), already committed in `docs/`:
+
+```
+python3 -m http.server 8000 -d docs
+```
+
+then open http://localhost:8000/. Any static host works, e.g. GitHub Pages serving the `docs/` folder.
+
+Development (uncompiled sources, needs PHP for the page template):
+
+```
+php -S localhost:8080 -t src
+```
+
+Rebuild `docs/` after changes (needs `make`, Java for the bundled Closure compiler, and PHP at build time):
+
+```
+./build-static.sh
+```
+
+Tests for the solver and the explanation generator:
+
+```
+node test/xcsolver.test.js && node test/xcexplain.test.js
+```
+
+## Where the new code lives
+
+| File | Role |
+| --- | --- |
+| `src/js/tools/xcross/xcsolver.js` | sticker-level cube model, cross / X-cross IDA* solver, ergonomic move cost |
+| `src/js/tools/xcross/xcexplain.js` | replays a solution, tracks the six pieces, writes hints, per-move explanations, finger tricks, principles |
+| `src/js/tools/xcross/xccube3d.js` | dependency-free 3D cube on a 2D canvas (animation, piece highlighting, mirrored hidden faces) |
+| `src/js/tools/xcross/xctrainer.js` | csTimer tool + tutorial dialog |
+| `src/css/style.css` | styles (section "X-Cross trainer") |
+| `build-static.sh` | builds the PHP-free site into `docs/` |
+
+Other changes to csTimer: the tools panel is on by default with the trainer in the second slot, an "unofficial fork"
+notice in the About text, no analytics snippet in the static build, and start-up no longer fails when the page is
+embedded where workers, service workers or storage are blocked.
+
+Online features that depend on cstimer.net (accounts, server backup, online competitions) belong to the original site
+and are not expected to work on other hosts.
+
+## License
+
+GPLv3, same as csTimer. See `LICENSE`.
+
+---
+
+The original csTimer README follows.
+
 # csTimer
 
 Professional Speedcubing/Training Timer

@@ -140,7 +140,7 @@ var tools = (function() {
 		}
 
 		var fdivs = [];
-		var funcs = ['image', 'stats', 'cross'];
+		var funcs = ['image', 'xcross', 'stats'];
 		var funcSpan = [];
 		var funcMenu = [];
 		var funcData = [];
@@ -257,8 +257,8 @@ var tools = (function() {
 			kernel.regProp('tools', 'solSpl', 0, PROPERTY_HIDEFULLSOL, [false]);
 			kernel.regProp('tools', 'imgSize', 2, PROPERTY_IMGSIZE, [15, 5, 50], 1);
 			kernel.regProp('tools', 'imgRep', 0, PROPERTY_IMGREP, [true], 1);
-			kernel.regProp('tools', 'NTools', 2, PROPERTY_NTOOLS, [1, 1, 4], 1);
-			var defaultFunc = JSON.stringify(['image', 'stats', 'cross', 'distribution']);
+			kernel.regProp('tools', 'NTools', 2, PROPERTY_NTOOLS, [2, 1, 4], 1);
+			var defaultFunc = JSON.stringify(['image', 'xcross', 'stats', 'cross']);
 			kernel.regProp('tools', 'toolsfunc', 5, PROPERTY_TOOLSFUNC, [defaultFunc], 1);
 			kernel.regProp('tools', 'isTrainScr', ~5, 'Is Train Scramble', [false], 0);
 			var funcStr = kernel.getProp('toolsfunc', defaultFunc);
@@ -267,7 +267,7 @@ var tools = (function() {
 				kernel.setProp('toolsfunc', funcStr);
 			}
 			funcs = JSON.parse(funcStr);
-			kernel.addWindow('tools', BUTTON_TOOLS, mainDiv, false, true, 6);
+			kernel.addWindow('tools', BUTTON_TOOLS, mainDiv, true, true, 6);
 			kernel.regProp('ui', 'toolHide', ~0, 'Hide Tools Selector', [false]);
 		});
 
