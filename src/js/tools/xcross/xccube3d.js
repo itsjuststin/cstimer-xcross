@@ -324,7 +324,6 @@ var xccube3d = (function(xc) {
 	var FINGER_ORDER = ['pinky', 'ring', 'middle', 'index', 'thumb'];
 	var SKIN = '#f0c8a4';
 	var SKIN_LINE = '#7a4a2e';
-	var NAIL = '#fbe9dc';
 
 	function lerp3(a, b, t) {
 		return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
@@ -668,8 +667,8 @@ var xccube3d = (function(xc) {
 				ctx.stroke();
 			}
 			if (!ghost || sh.active) {
-				// knuckle creases
-				ctx.globalAlpha = 0.5;
+				// faint knuckle lines, just enough to read the finger as jointed
+				ctx.globalAlpha = sh.active ? 0.45 : 0.22;
 				ctx.strokeStyle = sh.active ? '#fff' : SKIN_LINE;
 				ctx.lineWidth = Math.max(1, line * 0.8);
 				for (var j = 1; j < n - 1; j++) {
@@ -682,18 +681,6 @@ var xccube3d = (function(xc) {
 					ctx.lineTo(sh.p2[j][0] + dy / dl * hw, sh.p2[j][1] - dx / dl * hw);
 					ctx.stroke();
 				}
-			}
-			if (front && !ghost) {
-				// fingernail on the last joint (a finger in front of the cube shows its back)
-				var a2 = sh.p2[n - 2];
-				var b2 = sh.p2[n - 1];
-				ctx.globalAlpha = 0.95;
-				ctx.strokeStyle = sh.active ? '#fff' : NAIL;
-				ctx.lineWidth = sh.px * 0.5;
-				ctx.beginPath();
-				ctx.moveTo(a2[0] + (b2[0] - a2[0]) * 0.5, a2[1] + (b2[1] - a2[1]) * 0.5);
-				ctx.lineTo(a2[0] + (b2[0] - a2[0]) * 0.92, a2[1] + (b2[1] - a2[1]) * 0.92);
-				ctx.stroke();
 			}
 			ctx.globalAlpha = 1;
 		}
