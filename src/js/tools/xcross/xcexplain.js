@@ -8,7 +8,7 @@
  * chosen pair) after every move, and writes the "what / why / how to turn it"
  * text from those events.
  */
-var xcexplain = (function(xc) {
+var xcexplain = (function(xc, fing) {
 
 	var CN = xc.COLOR_NAME;
 	var FACE_WORD = ['top', 'right', 'front', 'bottom', 'left', 'back'];
@@ -166,50 +166,22 @@ var xcexplain = (function(xc) {
 
 	// ---- finger tricks ----
 
-	var FINGER = {
-		'R': "Right wrist — turn the right side away from you (up).",
-		"R'": "Right wrist — turn the right side back towards you (down).",
-		'R2': "Right wrist, double turn. Go in the direction that leaves your thumb on the front for the next move.",
-		'U': "Right index finger flicks the top layer (push the back-right corner to the left).",
-		"U'": "Left index finger flicks the top layer (push the back-left corner to the right).",
-		'U2': "Double flick: right index, then right middle finger (left hand if the right is busy).",
-		'D': "Left ring finger pulls the bottom layer (hook the back-left and pull it towards the right).",
-		"D'": "Right ring finger pulls the bottom layer (hook the back-right and pull it towards the left).",
-		'D2': "Double pull on the bottom layer with two fingers of one hand (ring, then middle) — use the hand that is not turning next.",
-		'F': "Right index finger pulls the top-right of the front face downward; let your right thumb slide under the cube first.",
-		"F'": "Left index finger pulls the top-left of the front face downward (mirror of F). A right-thumb push up from the bottom-right also works.",
-		'F2': "Right index then middle finger, double pull on the front face with the thumb under the cube.",
-		'L': "Left wrist — turn the left side towards you (down).",
-		"L'": "Left wrist — turn the left side away from you (up).",
-		'L2': "Left wrist, double turn.",
-		'B': "Awkward one: right index reaches over and pushes the top of the back face to the left (or left ring finger pushes its bottom to the right).",
-		"B'": "Awkward one: left index reaches over and pushes the top of the back face to the right (or right ring finger pushes its bottom to the left).",
-		'B2': "Awkward one: double push on the back face with index + middle finger. Expect a small regrip."
-	};
-
 	var OPP = { 'U': 'D', 'D': 'U', 'R': 'L', 'L': 'R', 'F': 'B', 'B': 'F' };
 
 	function inverse(m) {
 		return m.length == 1 ? m + "'" : m[1] == "'" ? m[0] : m;
 	}
 
-	function fingerTip(moves, i) {
-		var tip = FINGER[moves[i]];
+	/** finger text for move i from the finger plan, plus notes about moves that go together */
+	function fingerTip(moves, i, fplan) {
+		var st = fplan.steps[i];
+		var tip = st.text;
 		var extra = [];
-		if (i + 1 < moves.length && OPP[moves[i][0]] == moves[i + 1][0]) {
-			extra.push(moves[i] + ' and ' + moves[i + 1] + ' are opposite faces: turn them at the same time, one with each hand.');
+		if (i + 1 < moves.length && OPP[moves[i][0]] == moves[i + 1][0] && fplan.steps[i + 1].hand != st.hand) {
+			extra.push(moves[i] + ' and ' + moves[i + 1] + ' are opposite faces done by different hands: turn them at the same time.');
 		}
-		if (i > 0 && OPP[moves[i][0]] == moves[i - 1][0]) {
+		if (i > 0 && OPP[moves[i][0]] == moves[i - 1][0] && fplan.steps[i - 1].hand != st.hand) {
 			extra.push('Done together with ' + moves[i - 1] + '.');
-		}
-		if (i + 1 < moves.length) {
-			var a = moves[i];
-			var b = moves[i + 1];
-			if ((a == 'R' && b[0] == 'U') || (a == "L'" && b[0] == 'U')) {
-				extra.push('Keep the wrist turned — the ' + b + ' flick follows immediately.');
-			} else if (a[0] == 'F' && (b[0] == 'R' || b[0] == 'L')) {
-				extra.push('Bring your thumbs back to the front as the turn finishes so the ' + b + ' wrist turn is ready.');
-			}
 		}
 		return tip + (extra.length ? ' ' + extra.join(' ') : '');
 	}
@@ -622,7 +594,8 @@ var xcexplain = (function(xc) {
 		var scored = [];
 		for (var i = 0; i < list.length; i++) {
 			var rep = replay(scramble, list[i]);
-			scored.push([list[i].cost + 0.5 * list[i].len + 0.6 * readability(rep), i, list[i]]);
+			var fp = fing.plan(list[i].moves);
+			scored.push([list[i].cost + 0.5 * list[i].len + 0.6 * readability(rep) + 0.8 * fp.regrips + 0.5 * (fp.cost - fp.regrips), i, list[i]]);
 		}
 		scored.sort(function(a, b) {
 			return a[0] - b[0] || a[1] - b[1];
@@ -662,11 +635,15 @@ var xcexplain = (function(xc) {
 		// hold instruction
 		tut.hold = 'Scramble with white on top and green in front. Then turn the whole cube (' + ori.rot + ') so that white is on the bottom and ' + CN[ori.front] + ' faces you. All moves below are from that grip.';
 
+		tut.fingers = fing.plan(cand.moves);
 		for (var i = 0; i < cand.moves.length; i++) {
+			var fs = tut.fingers.steps[i];
 			tut.steps.push({
 				move: cand.moves[i],
 				text: explainMove(tut, i),
-				finger: fingerTip(cand.moves, i),
+				finger: fingerTip(cand.moves, i, tut.fingers),
+				regrip: fs.regrips.map(function(r) { return r.text; }).join(' '),
+				fingerStep: fs,
 				good: rep.events[i].good
 			});
 		}
@@ -811,8 +788,10 @@ var xcexplain = (function(xc) {
 		}
 		lines.push(kind);
 		var base = tut.baseline;
-		if (base) {
-			lines.push('Move count: this X-cross is ' + plural(n, 'move') + '. Solving the cross first (' + base.cross.length + ') and then inserting the same pair (' + base.pair.length + ') would take ' + base.total + ' — the X-cross saves ' + plural(base.total - n, 'move') + ' and a whole look-ahead pause.');
+		if (base && base.total > n) {
+			lines.push('Move count: this X-cross is ' + plural(n, 'move') + '. Solving the cross first (' + base.cross.length + ') and then inserting the same pair (' + base.pair.length + ') would take ' + base.total + ' \u2014 the X-cross saves ' + plural(base.total - n, 'move') + ' and a whole look-ahead pause.');
+		} else if (base) {
+			lines.push('Move count: this X-cross is ' + plural(n, 'move') + '; the shortest cross (' + base.cross.length + ') plus this pair (' + base.pair.length + ') is ' + base.total + '. This version was picked for how it turns (fewer regrips and awkward moves), and it still removes the pause between cross and first pair.');
 		}
 		return lines;
 	}
@@ -874,7 +853,8 @@ var xcexplain = (function(xc) {
 		list.push({
 			title: '7. Turn it so your hands like it',
 			body: 'You are free to rotate the cube during inspection. Pick the front colour that makes the solution mostly R, U, F, D and L turns, do opposite faces at the same time, and avoid B moves. Finish with your thumbs on the front and your eyes already on the top layer looking for the second pair.',
-			here: 'This scramble: with ' + CN[tut.ori.front] + ' in front the solution has ' + (bCount ? plural(bCount, 'B move') : 'no B moves') + '.'
+			here: 'This scramble: with ' + CN[tut.ori.front] + ' in front the solution has ' + (bCount ? plural(bCount, 'B move') : 'no B moves') + ' and needs ' +
+				(tut.fingers.regrips ? plural(tut.fingers.regrips, 'regrip') : 'no regrip') + ' (start with your left ' + fing.gripName(tut.fingers.start.L) + ', right ' + fing.gripName(tut.fingers.start.R) + ').'
 		});
 		list.push({
 			title: '8. Know when not to',
@@ -902,7 +882,8 @@ var xcexplain = (function(xc) {
 		posWords: posWords,
 		pieceName: pieceName
 	};
-})(typeof xcsolver !== 'undefined' ? xcsolver : require('./xcsolver.js'));
+})(typeof xcsolver !== 'undefined' ? xcsolver : require('./xcsolver.js'),
+	typeof xcfingers !== 'undefined' ? xcfingers : require('./xcfingers.js'));
 
 if (typeof module !== 'undefined' && module.exports) {
 	module.exports = xcexplain;

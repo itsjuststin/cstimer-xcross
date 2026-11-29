@@ -46,6 +46,7 @@ for (var k = 0; k < N; k++) {
 	tut.steps.forEach(function(s, i) {
 		assert(s.text.length > 20, 'empty explanation for move ' + (i + 1) + ' of ' + scr);
 		assert(s.finger.length > 10);
+		assert(s.fingerStep && s.fingerStep.move == s.move);
 		assert(!/undefined|NaN|\[object/.test(s.text + s.finger), 'bad text: ' + s.text);
 	});
 	assert.equal(tut.hints.length, 4);
@@ -55,7 +56,10 @@ for (var k = 0; k < N; k++) {
 	}
 	assert(tut.principles.length >= 8);
 	if (n > 0) {
-		assert(tut.baseline && tut.baseline.total >= n, 'x-cross longer than cross+pair? ' + scr);
+		// cross-then-pair is itself an X-cross, so it can never beat the shortest one for this pair
+		assert(tut.baseline && tut.baseline.total >= ranked[0].slotOpt, 'cross+pair shorter than the optimal x-cross? ' + scr);
+		assert(n <= ranked[0].slotOpt + 1);
+		assert(!/saves (0|-\d+) moves/.test(tut.summary.join(' ')), 'nonsense saving: ' + tut.summary.join(' '));
 	}
 	var kind = tut.summary[0].split('.')[0];
 	kinds[kind] = (kinds[kind] || 0) + 1;

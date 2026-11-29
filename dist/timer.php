@@ -18,9 +18,12 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="format-detection" content="telephone=no">
   <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
-  <link rel="apple-touch-icon" href="cstimer512x512.png">
-  <link rel="manifest" href="cstimer.webmanifest">
+  <link rel="apple-touch-icon" href="jstimer512x512.png">
+  <link rel="manifest" href="jstimer.webmanifest">
 <?php include('lang/langDet.php');?>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@500&display=swap">
   <link rel='stylesheet' type='text/css' href='css/style.css'>
   <script type="text/javascript" src="js/jquery.min.js"></script>
   <script type="text/javascript" src="js/cstimer.js"></script>
@@ -31,7 +34,7 @@
   <div class="mybutton c1"><div><span></span><span class="icon">&#59796;</span></div></div>
   <div class="mybutton c2"><div><span></span><span class="icon">&#59846;</span></div></div>
   <div class="mybutton c3"><div><span></span><span class="icon">&#59648;</span></div></div>
-  <div id="logo" class="mybutton"><div><span>csTimer</span></div></div>
+  <div id="logo" class="mybutton"><div><span>jsTimer</span></div></div>
   <div class="mybutton c4"><div><span></span><span class="icon">&#59835;</span></div></div>
   <div class="mybutton c5"><div><span></span><span class="icon">&#59710;</span></div></div>
   <div class="mybutton c6"><div><span></span><span class="icon">&#59795;</span></div></div>

@@ -32,7 +32,7 @@ php -d include_path=dist dist/timer.php 2>/dev/null \
 
 cp dist/js/jquery.min.js dist/js/cstimer.js dist/js/twisty.js "$out/js/"
 cp dist/css/style.css "$out/css/"
-cp dist/cstimer.webmanifest dist/cstimer512x512.png "$out/"
+cp dist/jstimer.webmanifest dist/jstimer512x512.png "$out/"
 sed "s/'timer.php',/'index.html',/" dist/sw.js > "$out/sw.js"
 touch "$out/.nojekyll"
 

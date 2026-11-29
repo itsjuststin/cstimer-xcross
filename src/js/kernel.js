@@ -636,12 +636,15 @@ var kernel = execMain(function() {
 			"#000#fff#ccc#ddd#555#fff#888",
 			"#fff#227#9c3#563#580#dad#000",
 			"#9aa#023#034#b80#28d#678#034",
-			"#678#ffe#eed#ffe#28d#678#eed"
+			"#678#ffe#eed#ffe#28d#678#eed",
+			"#112#eee#fff#ddd#14c#fff#112#d40", // jsTimer light
+			"#eee#111#222#333#7af#111#eee#fa4" // jsTimer dark
 		];
 
 
 		// var cur_color = ["#000", "#efc", "#cda", "#ff0", "#dd0", "#000", "#dbb", "#fdd", "#fbb", "#000", "#dbb", "#00f", "#dbb"];
 		var cur_color = ["#000", "#efc", "#fdd", "#fbb", "#dbb", "#ff0", "#000", "#f40"];
+		var JST_FONT = 'Barlow Condensed,Arial Narrow,Arial,sans-serif';
 		var col_map = [0, 1, 2, 0, 1|0x220, 5, 5|0x220, 6, 2|0x220, 2, 3, 0, 2|0x220, 4, 2|0x220, 1|0x220, 0, 2|0xef0, 2|0x220, 2|0x110, 7, 0];
 		var col_props = ['font', 'back', 'board', 'button', 'link', 'logo', 'logoback', 'pbs'];
 
@@ -705,7 +708,10 @@ var kernel = execMain(function() {
 		var isMobileView = false;
 
 		function updateUIDesign() {
-			$('html').removeClass('mtds cspt');
+			$('html').removeClass('mtds cspt jst');
+			if (getProp('uidesign') == 'jst') {
+				$('html').addClass('jst');
+			}
 			if (getProp('uidesign') == 'mt' || getProp('uidesign') == 'mtns') {
 				$('html').addClass('mtds');
 			} else if (getProp('uidesign') == 'cspt') {
@@ -813,11 +819,12 @@ var kernel = execMain(function() {
 			gray = $('#gray');
 			regListener('ui', 'property', procSignal, /^(?:color|font|col-.+|zoom|view|uidesign|wnd(?:Scr|Stat|Tool))/);
 			regProp('ui', 'zoom', 1, ZOOM_LANG, ['1', ['0.7', '0.8', '0.9', '1', '1.1', '1.25', '1.5'], ['70%', '80%', '90%', '100%', '110%', '125%', '150%']], 1);
-			regProp('ui', 'font', 1, PROPERTY_FONT, ['lcd', ['r', 'Arial', 'lcd', 'lcd2', 'lcd3', 'lcd4', 'lcd5', 'Roboto'], PROPERTY_FONT_STR.split('|').concat('Roboto')]);
+			regProp('ui', 'font', 1, PROPERTY_FONT, [JST_FONT, [JST_FONT, 'r', 'Arial', 'lcd', 'lcd2', 'lcd3', 'lcd4', 'lcd5', 'Roboto'], ['jsTimer'].concat(PROPERTY_FONT_STR.split('|')).concat('Roboto')]);
 			regProp('kernel', 'ahide', 0, PROPERTY_AHIDE, [true], 1);
-			regProp('ui', 'uidesign', 1, PROPERTY_UIDESIGN, ['n', ['n', 'mt', 'ns', 'mtns', 'cspt'], PROPERTY_UIDESIGN_STR.split('|').concat('csTimer+')]);
+			regProp('ui', 'uidesign', 1, PROPERTY_UIDESIGN, ['jst', ['jst', 'n', 'mt', 'ns', 'mtns', 'cspt'], ['jsTimer'].concat(PROPERTY_UIDESIGN_STR.split('|')).concat('csTimer+')]);
 			regProp('ui', 'view', 1, PROPERTY_VIEW, ['a', ['a', 'm', 'd'], PROPERTY_VIEW_STR.split('|')]);
-			regProp('color', 'color', 1, PROPERTY_COLOR, ['1', ['u', 'e', 'r', '1', '2', '3', '4', '5', '6', '7', '8'], PROPERTY_COLOR_STR.split('|')]);
+			var jstDark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+			regProp('color', 'color', 1, PROPERTY_COLOR, [jstDark ? '10' : '9', ['u', 'e', 'r', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10'], PROPERTY_COLOR_STR.split('|').concat(['jsTimer light', 'jsTimer dark'])]);
 			var parr = PROPERTY_COLORS.split('|');
 			regProp('color', 'col-font', 3, parr[0], ['#000000']);
 			regProp('color', 'col-back', 3, parr[1], ['#eeffcc']);

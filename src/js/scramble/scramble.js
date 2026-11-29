@@ -214,7 +214,8 @@ var scramble = ISCSTIMER && execMain(function(rn, rndEl) {
 	};
 	var helpMsg = {
 		'easyc': EASY_SCRAMBLE_HINT,
-		'easyxc': EASY_SCRAMBLE_HINT
+		'easyxc': EASY_SCRAMBLE_HINT,
+		'xcbank': EASY_SCRAMBLE_HINT
 	};
 
 	var scrFlt = "";

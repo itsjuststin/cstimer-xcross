@@ -1,35 +1,59 @@
-# csTimer + X-Cross Trainer
+# jsTimer
 
-An unofficial fork of [csTimer](https://github.com/cs0x7f/cstimer) (GPLv3, by Shuang Chen). The timer is the
-original csTimer, built from its source; this fork adds one tool: an **X-Cross Trainer for white-cross solvers**.
+A speedcubing timer with an **X-Cross Trainer for white-cross solvers**.
+
+jsTimer is an unofficial fork of [csTimer](https://github.com/cs0x7f/cstimer) (GPLv3, by Shuang Chen). The timer,
+scramblers, statistics and hardware support are csTimer's, built from its source. This fork adds the trainer, a
+graded scramble bank and a new default look.
 
 Scrambles are assumed to be applied with **white on top and green in front**; the cross is solved with **white on the bottom**.
 
-## What the trainer does
+## What is added
 
-Open **TOOLS** (it is on by default in this fork) and pick **X-Cross Trainer** in a tool slot.
+### X-Cross Trainer
 
-- **Hints, not answers.** `hint` first turns a 3D cube into your solving grip and lights up only the pieces that
-  matter: the four white cross edges and one corner + edge pair. Further hints say where those pieces are, which slot
-  they go to, and the shape of the solution (when the pair comes together, in which order the cross edges settle).
-  Only the fourth hint names a move, and only the first one.
-- **Tutorial.** `tutorial` opens an animated walkthrough of an X-cross for the current scramble:
-  the cube is turned move by move, every move has a *why* (what it places, connects, sets up or protects) and a
-  *fingers* note, and the solution is split into stages with a goal each. Step with the buttons or arrow keys,
-  space plays/pauses, drag the cube to look around. The three hidden faces are shown as mirrored panels so the
-  white face stays visible.
-- **Principles.** The same dialog lists the rules for building an X-cross on any scramble, each with a line about how it
-  shows up in the current one.
-- **Other pairs.** All four pairs are solved; the tab shows the best X-cross for each, plus the plain cross and
-  "cross, then pair" for comparison.
+Open **TOOLS** (on by default) and pick **X-Cross Trainer** in a tool slot.
 
-The solver picks the pair and the front colour (white stays on the bottom) that give the best mix of move count,
-comfortable turns (few B moves, opposite faces together) and a solution that builds up step by step. The front colour can be
-fixed in the dialog or under options → tools.
+- **Hints, not answers.** `hint` turns a 3D cube into your solving grip and lights up only the pieces that matter:
+  the four white cross edges and one corner + edge pair. Further hints say where those pieces are, which slot they go
+  to and the shape of the solution. Only the fourth hint names a move, and only the first one.
+- **Tutorial.** `tutorial` opens an animated walkthrough of an X-cross for the current scramble. Every move has a
+  *why* (what it places, connects, sets up or protects) and a *fingers* note, and the solution is split into stages.
+  Step with the buttons or arrow keys, space plays and pauses.
+- **Hands on the cube.** Two hands hold the 3D cube. The finger that makes each move is drawn in its hand's colour
+  and animated: index and ring flicks, thumb pushes, wrist turns that carry the hand with the layer. When the next
+  move cannot be reached from the current grip, the hand lets go, rolls and grips again before the cube turns, and
+  the step is marked **Regrip**. Parts of a hand behind the cube are shown through it.
+- **Free rotation.** Drag the cube to any orientation (there is no tilt limit); double-click returns to the default
+  view. The three faces pointing away from you are shown as mirrored panels.
+- **Principles** for building an X-cross on any scramble, each with a line about the current one, and **Other
+  pairs**: the best X-cross for each of the four pairs, plus plain cross and cross-then-pair for comparison.
+
+The solver picks the pair and the front colour (white stays on the bottom) for the best mix of move count,
+comfortable turns, few regrips and a solution that builds up step by step. The front colour can be fixed in the
+dialog or under options → tools.
+
+How the finger model works: each hand is in one of three grips, named by where its thumb is (front, top,
+underneath). Wrist turns move the hand from one grip to the next; flicks need a particular grip. The cheapest way
+through the whole solution, including which grip to start in, is found by search. It is a right-handed,
+home-grip model written for this project, not a transcription of any one person's technique.
+
+### X-cross scramble bank
+
+Scramble type **3x3x3 CFOP → X-cross bank (10,000)**: 10,000 random-state scrambles (made with csTimer's own
+scrambler), each graded by the length of its shortest white X-cross. The length box sets the difficulty: one digit
+is the longest allowed X-cross (`6` = 6 moves or fewer, 1,091 scrambles), two digits a range (`78` = 7 or 8 moves).
+The ordinary WCA scramble type is unchanged and still generates a fresh random scramble every time.
+
+### jsTimer design
+
+A new default look: floating cards, hairline borders, one type family, light and dark colour schemes that follow
+your system setting. The classic csTimer look is still there: options → display → UI design → *Normal*, and
+options → color → *Style 1*.
 
 ## Run it
 
-Static build (no server-side code), already committed in `docs/`:
+Static build (no server-side code), committed in `docs/`:
 
 ```
 python3 -m http.server 8000 -d docs
@@ -49,10 +73,16 @@ Rebuild `docs/` after changes (needs `make`, Java for the bundled Closure compil
 ./build-static.sh
 ```
 
-Tests for the solver and the explanation generator:
+Tests:
 
 ```
-node test/xcsolver.test.js && node test/xcexplain.test.js
+node test/xcsolver.test.js && node test/xcexplain.test.js && node test/xcfingers.test.js && node test/xcbank.test.js
+```
+
+Regenerate the scramble bank (`make module` first, to build csTimer's scrambler for Node):
+
+```
+node tools/gen-xcbank.js 10000
 ```
 
 ## Where the new code lives
@@ -60,18 +90,21 @@ node test/xcsolver.test.js && node test/xcexplain.test.js
 | File | Role |
 | --- | --- |
 | `src/js/tools/xcross/xcsolver.js` | sticker-level cube model, cross / X-cross IDA* solver, ergonomic move cost |
-| `src/js/tools/xcross/xcexplain.js` | replays a solution, tracks the six pieces, writes hints, per-move explanations, finger tricks, principles |
-| `src/js/tools/xcross/xccube3d.js` | dependency-free 3D cube on a 2D canvas (animation, piece highlighting, mirrored hidden faces) |
-| `src/js/tools/xcross/xctrainer.js` | csTimer tool + tutorial dialog |
-| `src/css/style.css` | styles (section "X-Cross trainer") |
-| `build-static.sh` | builds the PHP-free site into `docs/` |
+| `src/js/tools/xcross/xcfingers.js` | which hand and finger makes each move, grips and regrips |
+| `src/js/tools/xcross/xcexplain.js` | replays a solution, tracks the six pieces, writes hints, explanations, principles |
+| `src/js/tools/xcross/xccube3d.js` | dependency-free 3D cube on a 2D canvas: turns, piece highlighting, mirrored faces, hands |
+| `src/js/tools/xcross/xctrainer.js` | the tool panel and tutorial dialog |
+| `src/js/tools/xcross/xcbank.js`, `xcbankscr.js`, `xcscrdata.js` | the scramble bank, its scramble type and menu entry |
+| `src/css/style.css` | sections "X-Cross trainer" and "jsTimer design" |
+| `tools/gen-xcbank.js`, `build-static.sh`, `test/` | bank generator, static build, tests |
 
-Other changes to csTimer: the tools panel is on by default with the trainer in the second slot, an "unofficial fork"
-notice in the About text, no analytics snippet in the static build, and start-up no longer fails when the page is
-embedded where workers, service workers or storage are blocked.
+Other changes to csTimer: renamed to jsTimer in the interface (logo, title, About, app icon), tools panel on by
+default with the trainer in the second slot, no analytics snippet in the static build, and start-up no longer fails
+when the page is embedded where workers, service workers or storage are blocked. Translations other than English
+keep csTimer's original texts.
 
-Online features that depend on cstimer.net (accounts, server backup, online competitions) belong to the original site
-and are not expected to work on other hosts.
+Online features that depend on cstimer.net (accounts, server backup, online competitions) belong to the original
+site and are not expected to work on other hosts.
 
 ## License
 

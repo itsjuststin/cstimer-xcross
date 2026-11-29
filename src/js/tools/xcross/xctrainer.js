@@ -14,6 +14,7 @@ var xctrainer = ISCSTIMER && execMain(function() {
 	var CN = xc.COLOR_NAME;
 	var TOOL_NAME = 'X-Cross Trainer';
 	var FRONT_KEYS = ['a', 'G', 'R', 'B', 'O'];
+	var HAND_COLORS = { 'L': '#0b8f83', 'R': '#c2255c' };
 	var FRONT_NAMES = ['auto (best for fingers)', 'green', 'red', 'blue', 'orange'];
 
 	var cache = {}; // key -> {analysis, ranked}
@@ -231,7 +232,8 @@ var xctrainer = ISCSTIMER && execMain(function() {
 		var ctl = $('<div class="xcd-ctl"/>');
 		var opt = $('<div class="xcd-opt"/>');
 		var now = $('<div class="xcd-now"/>');
-		left.append($('<div class="xcd-cubewrap"/>').append(canvas), algDiv, ctl, opt);
+		var handLine = $('<div class="xcd-handline"/>');
+		left.append($('<div class="xcd-cubewrap"/>').append(canvas), handLine, algDiv, ctl, opt);
 		root.append(left, right);
 
 		// --- move strip ---
@@ -268,6 +270,8 @@ var xctrainer = ISCSTIMER && execMain(function() {
 			btn('⏭', 'Finished X-cross (End)', function() { jump(total); })
 		);
 
+		var showHandsOn = true;
+
 		// --- options ---
 		var speedSel = $('<select/>');
 		[['0.5', 'slow'], ['1', 'normal'], ['2', 'fast']].forEach(function(o) {
@@ -300,7 +304,11 @@ var xctrainer = ISCSTIMER && execMain(function() {
 			$('<label/>').append('front ', frontSel),
 			check('highlight pieces', true, function(on) { viewer.setFocus(on ? tut.focus : null); }),
 			check('hidden faces', true, function(on) { viewer.setMirror(on); }),
-			check('face letters', true, function(on) { viewer.setLabels(on); })
+			check('face letters', true, function(on) { viewer.setLabels(on); }),
+			check('hands', true, function(on) {
+				showHandsOn = on;
+				showHandsStatic();
+			})
 		);
 
 		// --- right side: tabs ---
@@ -368,7 +376,10 @@ var xctrainer = ISCSTIMER && execMain(function() {
 		if (nRot > 0) {
 			addCard(nRot, 'xcd-card-setup', 'Grip: <span class="xcd-big">' + esc(tut.ori.rot) + '</span>', [
 				$('<p/>').text(tut.hold),
-				$('<p/>').text(tut.hints[1].text)
+				$('<p/>').text(tut.hints[1].text),
+				$('<p class="xcd-finger"/>').append($('<b/>').text('Starting grip: '), document.createTextNode(
+					'left ' + xcfingers.gripName(tut.fingers.start.L) + ', right ' + xcfingers.gripName(tut.fingers.start.R) + '. ' +
+					(tut.fingers.regrips ? 'This solution needs ' + tut.fingers.regrips + ' regrip' + (tut.fingers.regrips == 1 ? '' : 's') + '; they are marked on the moves.' : 'From there the whole solution flows without a regrip.')))
 			]);
 		}
 		for (var i = 0; i < tut.steps.length; i++) {
@@ -380,6 +391,7 @@ var xctrainer = ISCSTIMER && execMain(function() {
 			}
 			addCard(nRot + i + 1, stp.good ? 'xcd-card-good' : '', '<span class="xcd-n">' + (i + 1) + '</span><span class="xcd-big">' + esc(stp.move) + '</span>', [
 				$('<p/>').append($('<b/>').text('Why: '), document.createTextNode(stp.text)),
+				stp.regrip ? $('<p class="xcd-regrip"/>').append($('<b/>').text('Regrip first: '), document.createTextNode(stp.regrip.replace(/^Regrip your /, ''))) : null,
 				$('<p class="xcd-finger"/>').append($('<b/>').text('Fingers: '), document.createTextNode(stp.finger))
 			]);
 		}
@@ -496,6 +508,73 @@ var xctrainer = ISCSTIMER && execMain(function() {
 			}
 		}
 
+		var GRIP_ANGLE = { 'h': 0, 't': Math.PI / 2, 'b': -Math.PI / 2 };
+
+		function angles(g) {
+			return { 'L': GRIP_ANGLE[g.L], 'R': GRIP_ANGLE[g.R] };
+		}
+
+		function handText(fs) {
+			var who = (fs.hand == 'L' ? 'Left' : 'Right') + ' ' + (fs.fingers[0] == 'wrist' ? 'wrist' : fs.fingers.join(' + ') + (fs.fingers.length > 1 ? ' fingers' : fs.fingers[0] == 'thumb' ? '' : ' finger'));
+			return '<i class="xcd-dot" style="background:' + HAND_COLORS[fs.hand] + '"></i><b>' + esc(who) + '</b> ' + (fs.fingers.length > 1 ? 'turn ' : 'turns ') + esc(fs.move);
+		}
+
+		function gripText(g) {
+			return 'left ' + xcfingers.gripName(g.L) + ', right ' + xcfingers.gripName(g.R);
+		}
+
+		/** which way round a half turn goes, so that the layer follows the finger */
+		function senseOf(fs) {
+			var mv = xc.parseMove(fs.move);
+			var to = xc.rot(fs.at, mv.axis, mv.dir);
+			var dot = (to[0] - fs.at[0]) * fs.dir[0] + (to[1] - fs.at[1]) * fs.dir[1] + (to[2] - fs.at[2]) * fs.dir[2];
+			return dot >= 0 ? 1 : -1;
+		}
+
+		function handPlan(fs, from, to, lift) {
+			var isWrist = fs.fingers[0] == 'wrist';
+			return {
+				from: angles(from),
+				to: angles(to),
+				lift: lift || null,
+				flick: isWrist || lift ? null : { hand: fs.hand, fingers: fs.fingers, at: fs.at, dir: fs.dir },
+				active: { hand: lift || fs.hand, fingers: lift ? ['wrist'] : fs.fingers },
+				colors: HAND_COLORS
+			};
+		}
+
+		function setMarker(fs) {
+			viewer.setMarker(showHandsOn && fs ? {
+				at: fs.at,
+				dir: fs.dir,
+				half: fs.half,
+				color: HAND_COLORS[fs.hand],
+				label: (fs.hand == 'L' ? 'L ' : 'R ') + fs.fingers[0]
+			} : null);
+		}
+
+		/** hands, arrow and caption for the position the player is resting at */
+		function showHandsStatic() {
+			var k = player.pos - nRot - 1;
+			if (!showHandsOn || player.pos < nRot) {
+				viewer.setHands(null);
+				viewer.setMarker(null);
+				handLine.html(player.pos < nRot ? 'Hands appear once the cube is in your solving grip.' : '');
+				return;
+			}
+			if (k < 0) {
+				var g = tut.fingers.start;
+				viewer.setHands({ from: angles(g), to: angles(g), lift: null, flick: null, active: null, colors: HAND_COLORS });
+				viewer.setMarker(null);
+				handLine.html('<b>Starting grip:</b> ' + esc(gripText(g)) + '.');
+				return;
+			}
+			var fs = tut.fingers.steps[k];
+			viewer.setHands(handPlan(fs, fs.after, fs.after));
+			setMarker(fs);
+			handLine.html(handText(fs) + (fs.regrips.length ? ' <span class="xcd-rg">after a regrip</span>' : '') + '. Now: ' + esc(gripText(fs.after)) + '.');
+		}
+
 		function clearTimer() {
 			if (player.timer) {
 				clearTimeout(player.timer);
@@ -509,6 +588,7 @@ var xctrainer = ISCSTIMER && execMain(function() {
 			player.pos = pos;
 			viewer.setCube(cubes[pos]);
 			refresh();
+			showHandsStatic();
 		}
 
 		function jumpAnimated(pos) {
@@ -525,18 +605,54 @@ var xctrainer = ISCSTIMER && execMain(function() {
 				refresh();
 				return;
 			}
+			clearTimer();
 			if (viewer.isAnimating()) {
 				viewer.setCube(cubes[player.pos]);
 			}
 			var it = items[player.pos];
 			var at = player.pos;
 			player.pos++;
-			refresh();
-			viewer.move(it.move, (it.kind == 'rot' ? 800 : 560) / speed(), function() {
-				if (dlg && dlg.viewer == viewer && player.pos == at + 1) {
-					cb && cb();
+			var fs = it.kind == 'move' ? tut.fingers.steps[it.step] : null;
+			var turn = function() {
+				if (!dlg || dlg.viewer != viewer || player.pos != at + 1) {
+					return;
 				}
-			});
+				player.timer = 0;
+				refresh();
+				var sense = 1;
+				if (fs && showHandsOn) {
+					viewer.setHands(handPlan(fs, fs.grip, fs.after));
+					setMarker(fs);
+					handLine.html(handText(fs) + '.');
+					sense = senseOf(fs);
+				} else {
+					if (fs) {
+						sense = senseOf(fs);
+					}
+					viewer.setHands(null);
+					viewer.setMarker(null);
+					if (!fs) {
+						handLine.html('Turning the cube into your solving grip.');
+					}
+				}
+				viewer.move(it.move, (it.kind == 'rot' ? 800 : 620) / speed(), function() {
+					if (dlg && dlg.viewer == viewer && player.pos == at + 1) {
+						showHandsStatic();
+						cb && cb();
+					}
+				}, sense);
+			};
+			if (fs && fs.regrips.length && showHandsOn) {
+				// show the regrip on its own before the cube turns: the hand lets go, rolls and grips again
+				var rg = fs.regrips[0];
+				refresh();
+				viewer.setMarker(null);
+				viewer.setHands(handPlan(fs, fs.before, fs.grip, rg.hand));
+				handLine.html('<span class="xcd-rg">REGRIP</span> ' + esc(rg.text.replace(/^Regrip your /, '')));
+				viewer.tweenHands(1000 / speed(), turn);
+			} else {
+				turn();
+			}
 		}
 
 		function stepBack() {
@@ -547,6 +663,7 @@ var xctrainer = ISCSTIMER && execMain(function() {
 			}
 			viewer.setCube(cubes[player.pos]);
 			refresh();
+			showHandsStatic();
 		}
 
 		function play() {
@@ -627,6 +744,7 @@ var xctrainer = ISCSTIMER && execMain(function() {
 		kernel.showDialog([root, closeTutorial, undefined, closeTutorial], 'xcross', TOOL_NAME + ' — white cross', function() {
 			viewer.resize();
 			refresh();
+			showHandsStatic();
 			root.focus();
 		});
 	}

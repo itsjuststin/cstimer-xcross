@@ -52,4 +52,4 @@ self.addEventListener('activate', function(event) {
 	);
 });
 
-var CACHE_NAME = "cstimer_cache_cc755e8bdaf3bbe0d5e5b02892d607d0";
+var CACHE_NAME = "cstimer_cache_8138536f8086cc2cef587fd497f236dc";

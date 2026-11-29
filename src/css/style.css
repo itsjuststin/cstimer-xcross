@@ -1650,7 +1650,7 @@ html.cspt:not(.m) .mywindow:hover, html.cspt:not(.m) #leftbar:hover {
 	border-color: currentColor;
 	font-weight: bold;
 	opacity: 1;
-	background: rgba(255, 255, 255, 0.55);
+	background: rgba(128, 128, 128, 0.22);
 }
 
 .xcd-sep {
@@ -1693,14 +1693,14 @@ html.cspt:not(.m) .mywindow:hover, html.cspt:not(.m) #leftbar:hover {
 
 .xcd-tabs {
 	flex: 0 0 auto;
-	border-bottom: 1px solid rgba(0, 0, 0, 0.35);
+	border-bottom: 1px solid rgba(128, 128, 128, 0.5);
 }
 
 .xcd-tab {
 	display: inline-block;
 	padding: 0.3em 0.9em;
 	margin-right: 0.2em;
-	border: 1px solid rgba(0, 0, 0, 0.35);
+	border: 1px solid rgba(128, 128, 128, 0.5);
 	border-bottom: none;
 	border-radius: 0.4em 0.4em 0 0;
 	cursor: pointer;
@@ -1710,7 +1710,7 @@ html.cspt:not(.m) .mywindow:hover, html.cspt:not(.m) #leftbar:hover {
 .xcd-tab.enable {
 	opacity: 1;
 	font-weight: bold;
-	background: rgba(255, 255, 255, 0.55);
+	background: rgba(128, 128, 128, 0.22);
 }
 
 .xcd-body {
@@ -1732,11 +1732,11 @@ html.cspt:not(.m) .mywindow:hover, html.cspt:not(.m) #leftbar:hover {
 }
 
 .xcd-plan, .xcd-prin, .xcd-card, .xcd-done, .xcd-alt {
-	border: 1px solid rgba(0, 0, 0, 0.25);
+	border: 1px solid rgba(128, 128, 128, 0.4);
 	border-radius: 0.4em;
 	padding: 0.45em 0.7em;
 	margin-bottom: 0.5em;
-	background: rgba(255, 255, 255, 0.3);
+	background: rgba(128, 128, 128, 0.08);
 }
 
 .xcd-pair {
@@ -1751,7 +1751,7 @@ html.cspt:not(.m) .mywindow:hover, html.cspt:not(.m) #leftbar:hover {
 .xcd-phase {
 	margin: 0.9em 0 0.35em 0;
 	padding-bottom: 0.15em;
-	border-bottom: 2px solid rgba(0, 0, 0, 0.3);
+	border-bottom: 2px solid rgba(128, 128, 128, 0.55);
 }
 
 .xcd-card, .xcd-alt {
@@ -1778,9 +1778,9 @@ html.cspt:not(.m) .mywindow:hover, html.cspt:not(.m) #leftbar:hover {
 }
 
 .xcd-card.xcd-cur, .xcd-alt.enable {
-	background: rgba(255, 255, 255, 0.8);
-	border-color: #000;
-	box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.55);
+	background: rgba(128, 128, 128, 0.2);
+	border-color: currentColor;
+	box-shadow: 0 0 0 2px currentColor;
 }
 
 .xcd-finger {
@@ -1804,6 +1804,43 @@ html.cspt:not(.m) .mywindow:hover, html.cspt:not(.m) #leftbar:hover {
 	margin-top: 0.2em;
 }
 
+/* hands on the cube: caption under it */
+
+.xcd-handline {
+	flex: 0 0 auto;
+	min-height: 2.6em;
+	text-align: center;
+	font-size: 0.92em;
+	line-height: 1.3;
+	padding: 0.15em 0.3em;
+}
+
+.xcd-dot {
+	display: inline-block;
+	width: 0.8em;
+	height: 0.8em;
+	border-radius: 50%;
+	margin-right: 0.4em;
+	vertical-align: -0.05em;
+}
+
+.xcd-rg {
+	display: inline-block;
+	padding: 0 0.45em;
+	border-radius: 0.4em;
+	background: #c2255c;
+	color: #fff;
+	font-weight: bold;
+	font-size: 0.9em;
+}
+
+.xcd-regrip {
+	border-left: 0.3em solid #c2255c;
+	padding-left: 0.5em;
+	font-size: 0.93em;
+}
+
+
 @media (max-width: 760px), (orientation: portrait) {
 	.dialog .value > .xcd {
 		flex-direction: column;
@@ -1822,5 +1859,303 @@ html.cspt:not(.m) .mywindow:hover, html.cspt:not(.m) #leftbar:hover {
 	}
 	.xcd-opt label:nth-child(n+3) {
 		display: none;
+	}
+	.xcd-cubewrap {
+		height: 28vh;
+	}
+}
+
+
+/* ---- jsTimer design ----
+ * layout: floating cards on a quiet surface, hairline borders, large radii,
+ * one grotesk family (condensed for the clock and titles, mono for scrambles).
+ * Colours still come from the colour scheme (options > colour), so every
+ * preset and custom palette keeps working. Select "Normal" under
+ * options > display > UI design to get the classic csTimer look back.
+ */
+
+html.jst {
+	--jst-ui: Barlow, "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+	--jst-display: "Barlow Condensed", "Arial Narrow", Arial, sans-serif;
+	--jst-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+	--jst-gap: 0.7rem;
+	--jst-radius: 1rem;
+	--jst-shadow: 0 0.5rem 1.6rem rgba(0, 0, 0, 0.1), 0 0.1rem 0.3rem rgba(0, 0, 0, 0.07);
+}
+
+html.jst, html.jst body, html.jst .mywindow, html.jst #avgstr, html.jst .dialog, html.jst .popup,
+html.jst textarea, html.jst select, html.jst input, html.jst #astouch, html.jst #timer .difflabel {
+	font-family: var(--jst-ui);
+}
+
+html.jst #container, html.jst #multiphase {
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	letter-spacing: -0.01em;
+}
+
+html.jst #avgstr {
+	font-weight: 500;
+	letter-spacing: 0;
+	opacity: 0.85;
+}
+
+/* windows */
+
+html.jst .mywindow {
+	border-width: 1px;
+	border-radius: var(--jst-radius);
+	padding: 0.65rem 0.8rem;
+}
+
+html.jst .mywindow:not(.fixed)::before, html.jst #leftbar::before {
+	margin: -1px;
+	border-radius: var(--jst-radius);
+	box-shadow: var(--jst-shadow) !important;
+}
+
+html.jst .mywindow.fixed {
+	border-color: transparent;
+}
+
+html.jst .mywindow > .chide {
+	width: 0.85rem;
+	height: 0.85rem;
+	top: 0.35rem;
+	left: 0.35rem;
+	border-radius: 50%;
+	background-color: rgba(128, 128, 128, 0.28);
+	transition: background-color 0.15s;
+}
+
+html.jst .mywindow > .chide:hover {
+	background-color: rgba(128, 128, 128, 0.7);
+}
+
+html.jst:not(.m) #leftbar {
+	left: var(--jst-gap);
+	top: var(--jst-gap);
+	width: 13.4rem;
+	height: 12.6rem;
+	border-width: 1px;
+	border-radius: var(--jst-radius);
+}
+
+html.jst:not(.m) #stats {
+	left: var(--jst-gap);
+	top: 14rem;
+	bottom: var(--jst-gap);
+}
+
+html.jst:not(.m) #stats table {
+	min-width: 11.7rem;
+}
+
+html.jst:not(.m) #scrambleDiv {
+	left: 14.8rem;
+	top: var(--jst-gap);
+	right: var(--jst-gap);
+}
+
+html.jst:not(.m) #toolsDiv {
+	right: var(--jst-gap);
+	bottom: var(--jst-gap);
+}
+
+/* button block */
+
+html.jst #leftbar > div {
+	border: 0.28rem solid transparent !important;
+	border-radius: 1.05rem;
+	background-clip: padding-box;
+	font-family: var(--jst-ui);
+	font-weight: 600;
+	font-size: 0.82em;
+	letter-spacing: 0.04em;
+	transition: background-color 0.15s;
+}
+
+html.jst .icon {
+	font-size: 2.1em;
+}
+
+html.jst #leftbar #logo {
+	font-family: var(--jst-display);
+	font-weight: 700;
+	font-size: 3.1em;
+	letter-spacing: 0.01em;
+	border-width: 0.09em !important;
+	border-radius: 0.36em;
+}
+
+html.jst #leftbar #logo > div > span > span.msg {
+	font-family: var(--jst-ui);
+	font-weight: 500;
+}
+
+/* scramble */
+
+html.jst #scrambleTxt {
+	font-family: var(--jst-mono) !important;
+	letter-spacing: 0.01em;
+	line-height: 1.45;
+	padding: 0.25rem 0 0.1rem 0;
+}
+
+html.jst #scrambleDiv > .title {
+	margin-bottom: 0.35em;
+}
+
+html.jst #toolsDiv > div > div {
+	font-family: var(--jst-mono);
+}
+
+/* controls */
+
+html.jst select, html.jst input[type='button'], html.jst input[type='text'] {
+	border-width: 1px;
+	border-radius: 0.55rem;
+	padding: 0.18rem 0.5rem;
+}
+
+html.jst input[type='text'] {
+	width: 3rem;
+}
+
+html.jst input.icon, html.jst .insplabel, html.jst .playbutton.click {
+	font-family: iconfont, Arial;
+}
+
+html.jst input.icon {
+	font-size: 1.15em;
+	padding: 0.1rem 0.4rem;
+}
+
+html.jst input.buttonOK {
+	padding: 0.35rem 1.5rem;
+	font-weight: 600;
+}
+
+html.jst textarea {
+	border-width: 1px;
+	border-radius: 0.7rem;
+	padding: 0.5rem 0.6rem;
+}
+
+html.jst .click, html.jst .times, html.jst .tab {
+	border-radius: 0.4em;
+}
+
+html.jst .click:focus-visible, html.jst .mybutton:focus-visible, html.jst select:focus-visible, html.jst input:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
+}
+
+html.jst .table td, html.jst .table th, html.jst .table {
+	border-width: 1px;
+	padding: 0.32rem 0.45rem;
+}
+
+html.jst .times.pb {
+	font-weight: 600;
+}
+
+/* dialogs */
+
+html.jst .dialog, html.jst .popup {
+	border: 0;
+	border-radius: 1.2rem;
+	padding: 0.9rem 1rem;
+	box-shadow: 0 1.4rem 4rem rgba(0, 0, 0, 0.32) !important;
+}
+
+html.jst .dialog .title {
+	font-family: var(--jst-display);
+	font-weight: 600;
+	font-size: 1.75em;
+	letter-spacing: 0.01em;
+	padding-bottom: 0.35rem;
+}
+
+html.jst .dialog .button {
+	padding-top: 0.4rem;
+}
+
+html.jst #gray {
+	-webkit-backdrop-filter: blur(4px);
+	backdrop-filter: blur(4px);
+}
+
+html.jst .tab {
+	font-family: var(--jst-ui);
+	border: 0;
+	border-radius: 0.7rem;
+	padding: 0.4rem 0.6rem;
+	margin: 0.3rem;
+	font-weight: 500;
+}
+
+html.jst .options th:first-child {
+	border-radius: 0.7rem;
+	font-weight: 600;
+}
+
+html.jst table.opttable td {
+	padding: 0.35rem 0.5rem;
+}
+
+/* phone layout: the button block becomes a bottom bar */
+
+html.jst.m #leftbar {
+	border-width: 1px 0 0 0;
+	border-radius: 0;
+}
+
+html.jst.m #leftbar::before {
+	border-radius: 0;
+}
+
+html.jst.m #leftbar > div {
+	border-width: 0.9vw !important;
+	border-radius: 3vw;
+	font-size: 1em;
+}
+
+html.jst.m #leftbar #logo {
+	font-size: 2.6em;
+	border-width: 0.9vw !important;
+	border-radius: 3vw;
+}
+
+html.jst.m .mywindow {
+	border-radius: 0.9rem;
+}
+
+/* trainer inside the jsTimer design */
+
+html.jst #toolsDiv > div > div .xct, html.jst .dialog .value > .xcd {
+	font-family: var(--jst-ui);
+}
+
+html.jst .xcd-alg, html.jst .xcd-big, html.jst .xcd-altalg {
+	font-family: var(--jst-mono);
+}
+
+html.jst .xcd-plan, html.jst .xcd-prin, html.jst .xcd-card, html.jst .xcd-done, html.jst .xcd-alt {
+	border-radius: 0.8em;
+	padding: 0.55em 0.8em;
+}
+
+html.jst .xcd-tab {
+	border-radius: 0.6em 0.6em 0 0;
+}
+
+html.jst .xcd-ctl .xcd-btn {
+	padding: 0.25em 0.8em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html.jst #leftbar > div, html.jst .mywindow > .chide {
+		transition: none;
 	}
 }

@@ -36,6 +36,7 @@ timer/virtual.js \
 timer/giiker.js \
 solver/ftocta.js \
 solver/megaminx.js \
+tools/xcross/xcscrdata.js \
 scramble/scramble.js \
 scramble/megascramble.js \
 scramble/scramble_333_edit.js \
@@ -55,6 +56,8 @@ scramble/scramble_fto.js \
 scramble/redi.js \
 scramble/slide.js \
 scramble/utilscramble.js \
+tools/xcross/xcbank.js \
+tools/xcross/xcbankscr.js \
 lib/storage.js \
 stats/timestat.js \
 stats/timeagg.js \
@@ -81,6 +84,7 @@ tools/battle.js \
 tools/syncseed.js \
 tools/bldhelper.js \
 tools/xcross/xcsolver.js \
+tools/xcross/xcfingers.js \
 tools/xcross/xcexplain.js \
 tools/xcross/xccube3d.js \
 tools/xcross/xctrainer.js \

@@ -34,7 +34,7 @@ $lang = prefered_language(array("en-us", "ar-sa", "bn-bd", "ca-es", "cs-cz", "da
 
 if ($lang == "en-us") { ?>
   <meta name="keywords" content="timer, cstimer, rubiks cube timer, online timer, web timer">
-  <title> csTimer + X-Cross Trainer (unofficial fork) </title>
+  <title> jsTimer - Speedcubing Timer and X-Cross Trainer </title>
 <?php } else if ($lang == "ar-sa") { ?>
   <meta name="keywords" content="timer, cstimer, rubiks cube timer, online timer, web timer">
   <title> csTimer - Professional Rubik's Cube Speedsolving/Training Timer </title>
